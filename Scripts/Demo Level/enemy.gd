@@ -37,6 +37,8 @@ var is_dead : bool = false
 
 var _attack_timer: float = 0.0
 
+signal died
+
 
 # Initialize enemy stats, health bar and animation
 func _ready() -> void:
@@ -76,14 +78,14 @@ func _enter_idle() -> void:
 	_start_pause()
 
 
-# Stops the enemy and starts a random pause timer.
+# Stops the enemy and starts a random pause timer
 func _start_pause() -> void:
 	is_pausing       = true
 	pause_timer      = randf_range(pause_min_time, pause_max_time)
 	wander_direction = Vector2.ZERO
 
 
-# Picks a random direction and wander duration, leaving the pause state.
+# Picks a random direction and wander duration, leaving the pause state
 func _start_wander() -> void:
 	is_pausing       = false
 	wander_direction = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized()
@@ -204,6 +206,7 @@ func die() -> void:
 
 # Removes the enemy node 5 seconds after the death animation finishes
 func _on_death_animation_finished() -> void:
+	died.emit()
 	await get_tree().create_timer(5.0).timeout
 	queue_free()
 
@@ -284,7 +287,7 @@ func _play_attack_animation() -> void:
 		sprite.play(anim_name)
 
 
-# Returns the distance to the player, or INF if the player does not exist
+# Returns the distance to the player
 func _dist_to_player() -> float:
 	if not player:
 		return INF

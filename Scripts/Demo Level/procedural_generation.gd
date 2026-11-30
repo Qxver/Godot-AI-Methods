@@ -99,7 +99,7 @@ func _spawn_batch(scene: PackedScene, count: int, group_name: String) -> void:
 	# print("ProceduralSpawner: placed %d / %d %s." % [spawned, count, group_name])
 
 
-# Search for a random position that has valid distance between objects; returns INF on failure.
+# Search for a random position that has valid distance between objects
 func _find_valid_position() -> Vector2:
 	for _attempt in range(max_attempts):
 		var candidate := Vector2(

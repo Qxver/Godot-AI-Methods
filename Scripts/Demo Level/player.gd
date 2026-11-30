@@ -27,7 +27,7 @@ func _ready() -> void:
 	add_to_group("Player")
 	health_bar.max_value = max_hp
 	health_bar.value     = max_hp
-	for anim in ["AttackDown", "AttackRight", "AttackUp"]:
+	for anim in ["AttackDown", "AttackRight", "AttackUp", "Death"]:
 		animated_sprite.sprite_frames.set_animation_loop(anim, false)
 	animated_sprite.animation_finished.connect(_on_attack_animation_finished)
 
@@ -82,12 +82,15 @@ func _perform_attack() -> void:
 			enemy.take_damage(attack_damage)
 
 # Ends the attack state and restores the idle animation after the attack animation finishes
+# Also handles the death animation completion
 func _on_attack_animation_finished() -> void:
 	var current_anim: String = animated_sprite.animation
 	if current_anim in ["AttackDown", "AttackRight", "AttackUp"]:
 		is_attacking = false
 		animated_sprite.speed_scale = 1.0
 		_play_idle_animation()
+	elif current_anim == "Death":
+		died.emit()
 
 # Switch between walk and idle animation based on the movement direction
 func _update_animation(direction: Vector2) -> void:
@@ -152,11 +155,11 @@ func take_damage(amount: int) -> void:
 
 
 
-# Set the player as dead, stop movement, emit died signal
+# Set the player as dead, stop movement, play death animation
 func _die() -> void:
 	is_dead = true
 	is_attacking = false
 	velocity = Vector2.ZERO
-	animated_sprite.modulate = Color(0.4, 0.4, 0.4)
-	died.emit()
-	# Todo animacja smierci
+	animated_sprite.modulate = Color.WHITE
+	animated_sprite.speed_scale = 1.0
+	animated_sprite.play("Death")
