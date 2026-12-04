@@ -5,11 +5,13 @@ class_name EnemyFollow
 @export var move_speed := 50.0
 var player: CharacterBody2D
 
+# Set the chase sprite and locate the player
 func Enter():
 	%EnemySprite.texture = preload("res://Assets/enemy_chase.png")
 	player = get_tree().get_first_node_in_group("Player")
 	
 	
+# Move toward the player and transition to IDLE or ATTACK state based on distance
 func Physics_Update(delta: float):
 	var direction = player.global_position - enemy.global_position
 	
