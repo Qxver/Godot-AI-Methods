@@ -9,7 +9,6 @@ func before_each() -> void:
 	add_child_autofree(_state)
 
 
-# ── Signal ────────────────────────────────────────────────────────────────────
 
 func test_state_has_transitioned_signal() -> void:
 	assert_true(_state.has_signal("Transitioned"),
@@ -22,10 +21,8 @@ func test_transitioned_signal_emits_with_correct_args() -> void:
 	assert_signal_emitted_with_parameters(_state, "Transitioned", [_state, "Follow"])
 
 
-# ── Default method stubs ──────────────────────────────────────────────────────
 
 func test_enter_does_not_crash() -> void:
-	# Base Enter() is a no-op; just confirm it runs without error.
 	_state.Enter()
 	pass_test("Enter() ran without error")
 

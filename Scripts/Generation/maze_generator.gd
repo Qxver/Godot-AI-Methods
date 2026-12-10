@@ -17,7 +17,7 @@ func _ready() -> void:
 	generate_maze()
 	
 	
-# Fills the maze grid with initial cell values
+# Fill the maze grid with initial cell values
 func reset_maze():
 	maze = []
 	for r in range(ROWS):
@@ -27,7 +27,7 @@ func reset_maze():
 		maze.append(row)
 	
 
-# Resets the grid, carves paths, renders tiles, and emits maze_generated
+# Reset the grid, carve paths, render tiles, and emit maze_generated
 func generate_maze():
 	reset_maze()
 	
@@ -40,7 +40,7 @@ func generate_maze():
 	emit_signal("maze_generated")
 	
 
-# Recursively carves maze paths using randomized depth-first search
+# Carve maze paths using randomized depth-first search
 func make_path(row, col):
 	var directions = [
 		[-2, 0], # up
@@ -69,7 +69,7 @@ func make_path(row, col):
 		
 
 	
-# Renders the maze grid onto the TileMapLayer
+# Render the maze grid onto the TileMapLayer
 func draw_maze():
 	tileMap.clear()
 	
@@ -79,7 +79,7 @@ func draw_maze():
 			tileMap.set_cell(Vector2i(row, col), 0, tile_type)
 
 
-# Returns the local position of a random open cell in the maze
+# Return the local position of a random open cell in the maze
 func get_random_open_cell() -> Vector2:
 	var open_cells: Array[Vector2i] = []
 	for row in range(ROWS):
@@ -92,11 +92,11 @@ func get_random_open_cell() -> Vector2:
 	return tileMap.map_to_local(cell)
 
 
-# Generates a new random maze
+# Generate a new random maze
 func _on_randomize_button_pressed() -> void:
 	generate_maze()
 	
 
-# Returns to the main menu scene
+# Return to the main menu scene
 func _on_back_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")

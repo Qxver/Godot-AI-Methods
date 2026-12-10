@@ -1,12 +1,9 @@
 extends GutTest
-## Tests for EnemyFollow state (res://Scripts/FSM/EnemyFollow.gd)
-##
-## EnemyFollow chases the player and transitions:
-##   • → Idle   when distance > 150 px
-##   • → Attack  when distance < 32 px
 
+## Follow state chases the player and transitions:
+##  to  Idle    when distance > 150 px
+##  to  Attack  when distance < 32 px
 
-# ── Stubs ─────────────────────────────────────────────────────────────────────
 
 class StubEnemy extends CharacterBody2D:
 	pass
@@ -14,8 +11,6 @@ class StubEnemy extends CharacterBody2D:
 class StubPlayer extends CharacterBody2D:
 	pass
 
-
-# ── Fixtures ──────────────────────────────────────────────────────────────────
 
 var _follow: EnemyFollow
 var _enemy:  StubEnemy
@@ -34,8 +29,6 @@ func before_each() -> void:
 	_enemy.add_child(_follow)
 
 
-# ── Velocity ──────────────────────────────────────────────────────────────────
-
 func test_moves_toward_player_when_far() -> void:
 	_enemy.global_position  = Vector2(0, 0)
 	_player.global_position = Vector2(100, 0)
@@ -46,7 +39,7 @@ func test_moves_toward_player_when_far() -> void:
 
 func test_velocity_zero_when_at_player_position() -> void:
 	_enemy.global_position  = Vector2(0, 0)
-	_player.global_position = Vector2(3, 0)   # distance < 5 → stop
+	_player.global_position = Vector2(3, 0)
 	_follow.Physics_Update(0.016)
 	assert_eq(_enemy.velocity, Vector2.ZERO,
 		"Enemy velocity should be zero when overlapping player")
@@ -60,12 +53,10 @@ func test_velocity_magnitude_matches_move_speed() -> void:
 		"Velocity magnitude should equal move_speed")
 
 
-# ── Transitions ───────────────────────────────────────────────────────────────
-
 func test_no_transition_when_in_follow_range() -> void:
 	watch_signals(_follow)
 	_enemy.global_position  = Vector2(0, 0)
-	_player.global_position = Vector2(80, 0)   # 32 < d < 150
+	_player.global_position = Vector2(80, 0)
 	_follow.Physics_Update(0.016)
 	assert_signal_not_emitted(_follow, "Transitioned",
 		"No transition expected when distance is in follow range")
@@ -74,7 +65,7 @@ func test_no_transition_when_in_follow_range() -> void:
 func test_transition_to_idle_when_player_too_far() -> void:
 	watch_signals(_follow)
 	_enemy.global_position  = Vector2(0, 0)
-	_player.global_position = Vector2(200, 0)  # > 150
+	_player.global_position = Vector2(200, 0)
 	_follow.Physics_Update(0.016)
 	assert_signal_emitted_with_parameters(_follow, "Transitioned", [_follow, "Idle"])
 
@@ -82,6 +73,6 @@ func test_transition_to_idle_when_player_too_far() -> void:
 func test_transition_to_attack_when_player_very_close() -> void:
 	watch_signals(_follow)
 	_enemy.global_position  = Vector2(0, 0)
-	_player.global_position = Vector2(20, 0)   # < 32
+	_player.global_position = Vector2(20, 0)
 	_follow.Physics_Update(0.016)
 	assert_signal_emitted_with_parameters(_follow, "Transitioned", [_follow, "Attack"])

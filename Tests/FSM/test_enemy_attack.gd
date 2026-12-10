@@ -1,11 +1,7 @@
 extends GutTest
-## Tests for EnemyAttack state (res://Scripts/FSM/EnemyAttack.gd)
-##
-## EnemyAttack halts enemy movement and transitions → Follow when
-## distance > 35 px.
 
+## Attack state stops enemy movement and transitions to Follow state when distance > 35 px
 
-# ── Stubs ─────────────────────────────────────────────────────────────────────
 
 class StubEnemy extends CharacterBody2D:
 	pass
@@ -13,8 +9,6 @@ class StubEnemy extends CharacterBody2D:
 class StubPlayer extends CharacterBody2D:
 	pass
 
-
-# ── Fixtures ──────────────────────────────────────────────────────────────────
 
 var _attack: EnemyAttack
 var _enemy:  StubEnemy
@@ -33,7 +27,6 @@ func before_each() -> void:
 	_enemy.add_child(_attack)
 
 
-# ── No crash when player is null ──────────────────────────────────────────────
 
 func test_physics_update_safe_when_player_null() -> void:
 	_attack.player = null
@@ -41,12 +34,10 @@ func test_physics_update_safe_when_player_null() -> void:
 	pass_test("Physics_Update with null player should not crash")
 
 
-# ── Transitions ───────────────────────────────────────────────────────────────
-
 func test_no_transition_when_player_within_attack_range() -> void:
 	watch_signals(_attack)
 	_enemy.global_position  = Vector2(0, 0)
-	_player.global_position = Vector2(20, 0)   # < 35
+	_player.global_position = Vector2(20, 0)
 	_attack.Physics_Update(0.016)
 	assert_signal_not_emitted(_attack, "Transitioned",
 		"Should NOT transition when player is within attack range (< 35 px)")
@@ -55,6 +46,6 @@ func test_no_transition_when_player_within_attack_range() -> void:
 func test_transition_to_follow_when_player_out_of_range() -> void:
 	watch_signals(_attack)
 	_enemy.global_position  = Vector2(0, 0)
-	_player.global_position = Vector2(50, 0)   # > 35
+	_player.global_position = Vector2(50, 0)
 	_attack.Physics_Update(0.016)
 	assert_signal_emitted_with_parameters(_attack, "Transitioned", [_attack, "Follow"])

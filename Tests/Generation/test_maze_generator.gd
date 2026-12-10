@@ -1,11 +1,7 @@
 extends GutTest
-## Tests for MazeGenerator (res://Scripts/Generation/maze_generator.gd)
-##
-## We load the script directly and drive it without a TileMapLayer so
-## we can test pure data logic (maze array) independently of rendering.
 
+## Maze generation test on TileMap
 
-# ── Minimal TileMapLayer stub ─────────────────────────────────────────────────
 
 class StubTileMap extends Node2D:
 	var cells := {}
@@ -17,7 +13,6 @@ class StubTileMap extends Node2D:
 		cells[_coords] = _atlas
 
 	func map_to_local(cell: Vector2i) -> Vector2:
-		# Simple 1:1 mapping for test purposes
 		return Vector2(cell.x * 32.0, cell.y * 32.0)
 
 
@@ -39,10 +34,8 @@ func before_each() -> void:
 	_gen.add_child(_tilemap)
 
 	add_child_autofree(_gen)
-	# _ready() is called automatically; maze is generated.
 
 
-# ── Maze dimensions ───────────────────────────────────────────────────────────
 
 func test_maze_has_correct_number_of_rows() -> void:
 	assert_eq(_gen.maze.size(), ROWS,
@@ -55,40 +48,37 @@ func test_maze_rows_have_correct_number_of_cols() -> void:
 			"Each maze row should have %d columns" % COLS)
 
 
-# ── Border is always wall (value 0) ──────────────────────────────────────────
 
 func test_top_border_is_wall() -> void:
 	for c in range(COLS):
-		assert_eq(_gen.maze[0][c], 0,
+		assert_eq(_gen.maze[0][c], 1,
 			"Top border cell [0][%d] should be a wall" % c)
 
 
 func test_bottom_border_is_wall() -> void:
 	for c in range(COLS):
-		assert_eq(_gen.maze[ROWS - 1][c], 0,
+		assert_eq(_gen.maze[ROWS - 1][c], 1,
 			"Bottom border cell [%d][%d] should be a wall" % [ROWS - 1, c])
 
 
 func test_left_border_is_wall() -> void:
 	for r in range(ROWS):
-		assert_eq(_gen.maze[r][0], 0,
+		assert_eq(_gen.maze[r][0], 1,
 			"Left border cell [%d][0] should be a wall" % r)
 
 
 func test_right_border_is_wall() -> void:
 	for r in range(ROWS):
-		assert_eq(_gen.maze[r][COLS - 1], 0,
+		assert_eq(_gen.maze[r][COLS - 1], 1,
 			"Right border cell [%d][%d] should be a wall" % [r, COLS - 1])
 
 
-# ── Start cell is always open ─────────────────────────────────────────────────
 
 func test_start_cell_is_open() -> void:
 	assert_eq(_gen.maze[1][1], 0,
 		"Start cell [1][1] should be open (0 = wall in this scheme)")
 
 
-# ── Values are only 0 or 1 ───────────────────────────────────────────────────
 
 func test_maze_contains_only_valid_values() -> void:
 	for row in _gen.maze:
@@ -97,7 +87,6 @@ func test_maze_contains_only_valid_values() -> void:
 				"All maze values must be 0 or 1, got: %d" % cell)
 
 
-# ── Regeneration ─────────────────────────────────────────────────────────────
 
 func test_generate_maze_emits_maze_generated_signal() -> void:
 	watch_signals(_gen)
@@ -107,7 +96,6 @@ func test_generate_maze_emits_maze_generated_signal() -> void:
 
 
 func test_reset_maze_fills_with_walls() -> void:
-	# After reset, all cells should be 1 (wall/unvisited)
 	_gen.reset_maze()
 	for row in _gen.maze:
 		for cell in row:
@@ -115,7 +103,6 @@ func test_reset_maze_fills_with_walls() -> void:
 				"After reset_maze() every cell should be 1")
 
 
-# ── get_random_open_cell ──────────────────────────────────────────────────────
 
 func test_get_random_open_cell_returns_vector2() -> void:
 	var result = _gen.get_random_open_cell()
@@ -124,7 +111,6 @@ func test_get_random_open_cell_returns_vector2() -> void:
 
 
 func test_get_random_open_cell_returns_zero_on_empty_maze() -> void:
-	# Force all cells to 0 (walls) so open_cells list is empty
 	_gen.reset_maze()
 	for r in range(ROWS):
 		for c in range(COLS):

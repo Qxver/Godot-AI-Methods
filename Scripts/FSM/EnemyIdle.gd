@@ -24,10 +24,8 @@ func Enter():
 		
 # Count down the wander timer and pick a new direction when it expires
 func Update(delta: float):
-	if wander_time > 0:
-		wander_time -= delta
-		
-	else:
+	wander_time -= delta
+	if wander_time <= 0:
 		randomize_wander()
 		
 # Apply wander velocity and transition to FOLLOW when the player is in range

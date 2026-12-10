@@ -4,11 +4,11 @@ extends CharacterBody2D
 @export var player: Node2D
 @onready var nav_agent := $NavigationAgent2D as NavigationAgent2D
 
-# Sets the initial navigation path to the player
+# Set the initial navigation path to the player
 func _ready() -> void:
 	make_path()
 
-# Follows the next navigation waypoint toward the player
+# Follow the next navigation waypoint toward the player
 func _physics_process(_delta: float) -> void:
 	if not player:
 		return
@@ -20,11 +20,11 @@ func _physics_process(_delta: float) -> void:
 	velocity = direction * speed
 	move_and_slide()
 
-# Updates the navigation target to the player's current position
+# Update the navigation target to the player's current position
 func make_path() -> void:
 	if player:
 		nav_agent.target_position = player.global_position
 
-# Refreshes the navigation path when the timer fires
+# Refresh the navigation path on timer timeout
 func _on_timer_timeout() -> void:
 	make_path()

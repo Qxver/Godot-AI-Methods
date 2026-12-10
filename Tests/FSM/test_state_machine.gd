@@ -1,10 +1,7 @@
 extends GutTest
-## Tests for StateMachine (res://Scripts/FSM/StateMachine.gd)
-##
-## Strategy: build a minimal scene tree with a StateMachine and two stub
-## State nodes so we can exercise transitions without needing a real enemy.
 
-# ── Helpers / stubs ───────────────────────────────────────────────────────────
+## State machine test: build ab scene tree with a StateMachine and two enemies
+
 
 class StubState extends State:
 	var entered  := false
@@ -15,9 +12,8 @@ class StubState extends State:
 	func Exit()   -> void: exited  = true
 
 
-# ── Fixtures ──────────────────────────────────────────────────────────────────
 
-var _sm:    Node       # StateMachine instance loaded from script
+var _sm:    Node       
 var _idle:  StubState
 var _follow: StubState
 
@@ -37,11 +33,9 @@ func before_each() -> void:
 	_sm.add_child(_follow)
 	_sm.initial_state = _idle
 
-	# Manually trigger _ready logic after the tree is set up
 	_sm._ready()
 
 
-# ── Initialisation ────────────────────────────────────────────────────────────
 
 func test_initial_state_is_entered_on_ready() -> void:
 	assert_true(_idle.entered, "Initial state Enter() should be called on _ready")
@@ -57,7 +51,6 @@ func test_states_dictionary_populated() -> void:
 	assert_true(_sm.states.has("follow"), "states dict should contain 'follow'")
 
 
-# ── Transition ────────────────────────────────────────────────────────────────
 
 func test_valid_transition_changes_current_state() -> void:
 	_idle.Transitioned.emit(_idle, "Follow")
@@ -76,7 +69,6 @@ func test_valid_transition_calls_enter_on_new_state() -> void:
 
 
 func test_transition_from_non_current_state_is_ignored() -> void:
-	# _follow is not current_state; signal from it should be ignored
 	_follow.Transitioned.emit(_follow, "Idle")
 	assert_eq(_sm.current_state, _idle,
 		"Transition from a non-active state must be ignored")
@@ -88,10 +80,8 @@ func test_transition_to_unknown_state_is_ignored() -> void:
 		"Transition to an unknown state name must be ignored")
 
 
-# ── Update delegation ─────────────────────────────────────────────────────────
 
 func test_process_delegates_to_current_state() -> void:
-	# StubState has no Update override → just ensure no crash
 	_sm._process(0.016)
 	pass_test("_process delegates to current_state without error")
 

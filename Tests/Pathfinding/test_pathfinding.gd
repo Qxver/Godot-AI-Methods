@@ -1,14 +1,6 @@
 extends GutTest
-## Tests for pathfinding.gd (res://Scripts/Pathfinding/pathfinding.gd)
-##
-## pathfinding.gd is a thin coordinator that:
-##   1. Hides the maze generator's player/canvas on _ready.
-##   2. Calls maze_generator.generate_maze() on button press.
-##   3. Changes scene on back button press.
-##
-## We verify the script loads and exposes the expected methods.
-## Full integration (MazeGenerator + NavigationAgent2D) is covered in
-## test_maze_generator.gd.
+
+## Pathfinding test
 
 
 func test_pathfinding_script_loads() -> void:
