@@ -1,12 +1,6 @@
 extends GutTest
-## Smoke tests for Demo scene script
-## (res://Scripts/Demo Level/demo.gd)
-##
-## demo.gd extends Node2D and coordinates navigation baking, win/death screens,
-## and UI button handlers (_on_back_button_pressed, _on_restart_button_pressed,
-## _on_menu_button_pressed, _on_win_restart_button_pressed, _on_win_menu_button_pressed).
-## We use autofree() without adding the bare Node2D to the tree so _ready()
-## does not run without the full Demo scene child nodes.
+
+# Test Demo level scene
 
 
 func _create_demo_node() -> Node2D:
